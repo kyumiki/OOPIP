@@ -1,0 +1,139 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: #2F4156;
+    color: #F5EFEB;
+}
+
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.page-title {
+    text-align: center;
+    color: #F5EFEB;
+    font-size: 2.5rem;
+    margin-top: 0;
+    margin-bottom: 40px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.drink-card {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid #567C8D;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+    .drink-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(86, 124, 141, 0.4);
+    }
+
+.drink-name {
+    margin: 0 0 20px 0;
+    font-size: 1.4rem;
+    color: #2F4156;
+    text-align: center;
+}
+
+.drink-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #C8D9E6;
+    padding-top: 15px;
+    margin-top: auto;
+}
+
+.drink-price {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #567C8D;
+}
+
+.drink-volume {
+    font-size: 0.85rem;
+    color: #F5EFEB;
+    background-color: #567C8D;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.drink-stock {
+    font-size: 0.95rem;
+    margin-bottom: 15px;
+    color: #2F4156; /* Темно-синий, чтобы было ярко и контрастно на белом */
+    font-weight: 500;
+}
+
+    .drink-stock strong {
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+/* Стиль для отсутствующего товара */
+.out-of-stock {
+    color: #D9534F; /* Яркий красный цвет */
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background-color: #FDF2F2;
+    padding: 5px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    border: 1px solid #F5C6CB;
+}
+/* Стили для количества */
+.stock-count {
+    color: #567C8D; /* Сине-зеленый акцент */
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.out-of-stock {
+    color: #D9534F; /* Красный */
+    font-size: 1rem;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+/* Кнопка "Продать" */
+.sell-btn {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    background-color: #567C8D;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+    .sell-btn:hover:not(:disabled) {
+        background-color: #2F4156; /* Темнеет при наведении */
+        transform: scale(1.02);
+    }
+
+    .sell-btn:disabled {
+        background-color: #C8D9E6;
+        color: #7f8c8d;
+        cursor: not-allowed;
+    }
