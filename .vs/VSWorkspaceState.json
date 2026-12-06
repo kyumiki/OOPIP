@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\docs",
+    "\\server",
+    "\\server\\include",
+    "\\server\\include\\coffee_shop",
+    "\\server\\src"
+  ],
+  "SelectedNode": "\\server\\src\\main.cpp",
+  "PreviewInSolutionExplorer": false
+}
