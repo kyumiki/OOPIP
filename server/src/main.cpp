@@ -1,24 +1,28 @@
 #include "coffee_shop/drink.h"
 #include <iostream>
 #include <vector>
+#include <stdexcept>
 
 int main() {
     std::vector<Drink> menu;
-    menu.emplace_back("Капучино", "Классический эспрессо с молочной пенкой", 250.0, 300);
-    menu.emplace_back("Латте", "Мягкий кофейный напиток", 280.0, 400);
-    menu.emplace_back("Американо", "Эспрессо с горячей водой", 180.0, 250);
-    menu.emplace_back("Раф", "Сливочный кофе с ванилью", 300.0, 350);
-    menu.emplace_back("Флэт Уайт", "Двойной эспрессо с молоком", 260.0, 200);
 
-    for (const auto& drink : menu) {
+    menu.emplace_back("РљР°РїСѓС‡РёРЅРѕ", "РљР»Р°СЃСЃРёС‡РµСЃРєРёР№ СЌСЃРїСЂРµСЃСЃРѕ СЃ РјРѕР»РѕС‡РЅРѕР№ РїРµРЅРѕР№", 4.50, 300, 3);
+    menu.emplace_back("Р›Р°С‚С‚Рµ", "РњСЏРіРєРёР№ РєРѕС„РµР№РЅС‹Р№ РЅР°РїРёС‚РѕРє", 5.00, 400, 2);
+    menu.emplace_back("РђРјРµСЂРёРєР°РЅРѕ", "Р­СЃРїСЂРµСЃСЃРѕ СЃ РіРѕСЂСЏС‡РµР№ РІРѕРґРѕР№", 3.50, 250, 1);
+    menu.emplace_back("Р Р°С„", "РЎР»РёРІРѕС‡РЅС‹Р№ РєРѕС„Рµ СЃ РІР°РЅРёР»СЊСЋ", 5.50, 350, 4);
+    menu.emplace_back("Р¤Р»СЌС‚ РЈР°Р№С‚", "Р”РІРѕР№РЅРѕР№ СЌСЃРїСЂРµСЃСЃРѕ СЃ РјРѕР»РѕРєРѕРј", 4.80, 200, 2);
+
+    for (const auto& drink : menu)
         std::cout << drink.describe() << '\n';
-    }
+
+    std::cout << "\nРџСЂРѕРґР°Р¶Р°: "
+              << (menu[0].sell() ? "СѓСЃРїРµС€РЅРѕ" : "РЅРµС‚ РІ РЅР°Р»РёС‡РёРё") << '\n';
 
     try {
-        Drink invalid("", "Без названия", 100.0, 200);
+        Drink invalid("", "РќР°РїРёС‚РѕРє Р±РµР· РЅР°Р·РІР°РЅРёСЏ", 5.00, 250, 1);
+    } catch (const std::invalid_argument& e) {
+        std::cout << "РћР¶РёРґР°РµРјР°СЏ РѕС€РёР±РєР°: " << e.what() << '\n';
     }
-    catch (const std::invalid_argument& e) {
-        std::cout << "\nОжидаемая ошибка: " << e.what() << '\n';
-    }
+
     return 0;
 }
