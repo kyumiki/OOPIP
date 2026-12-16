@@ -5,27 +5,27 @@
 
 class Drink {
 public:
+    virtual ~Drink() = default;
+
+    virtual std::string type() const = 0;
+    virtual std::string describe() const = 0;
+
+    const std::string& name() const noexcept;
+    const std::string& description() const noexcept;
+
+    double price() const noexcept;
+    int volume() const noexcept;
+
+    virtual int quantityAvailable() const { return 0; }
+    virtual bool sell() { return false; }
+    virtual void restock() {}
+
+protected:
     Drink(std::string name, std::string description,
-          double price, int volume, int quantity);
-
-    const std::string& name() const noexcept { return name_; }
-    const std::string& description() const noexcept { return description_; }
-    double price() const noexcept { return price_; }
-    int volume() const noexcept { return volume_; }
-    int quantityTotal() const noexcept { return quantityTotal_; }
-    int quantityAvailable() const noexcept { return quantityAvailable_; }
-
-    bool sell();       // false, если напитка нет в наличии
-    void restock();    // исключение, если количество уже восстановлено
-    std::string describe() const;
-
-private:
-    void validate() const;
+          double price, int volume);
 
     std::string name_;
     std::string description_;
-    double price_ = 0.0;
-    int volume_ = 0;
-    int quantityTotal_ = 0;
-    int quantityAvailable_ = 0;
+    double price_;
+    int volume_;
 };

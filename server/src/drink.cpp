@@ -1,40 +1,29 @@
 #include "coffee_shop/drink.h"
-
 #include <stdexcept>
 #include <utility>
 
 Drink::Drink(std::string name, std::string description,
-             double price, int volume, int quantity)
-    : name_(std::move(name)), description_(std::move(description)),
-      price_(price), volume_(volume),
-      quantityTotal_(quantity), quantityAvailable_(quantity) {
-    validate();
+             double price, int volume)
+    : name_(std::move(name)),
+      description_(std::move(description)),
+      price_(price),
+      volume_(volume) {
+
+    if (name_.empty())
+        throw std::invalid_argument("Название напитка не задано");
+
+    if (description_.empty())
+        throw std::invalid_argument("Описание напитка не задано");
+
+    if (price_ <= 0)
+        throw std::invalid_argument("Цена должна быть больше нуля");
+
+    if (volume_ <= 0)
+        throw std::invalid_argument("Объём должен быть больше нуля");
 }
 
-void Drink::validate() const {
-    if (name_.empty()) throw std::invalid_argument("Название напитка не задано");
-    if (description_.empty()) throw std::invalid_argument("Описание напитка не задано");
-    if (price_ <= 0) throw std::invalid_argument("Цена должна быть больше нуля");
-    if (volume_ <= 0) throw std::invalid_argument("Объём должен быть больше нуля");
-    if (quantityTotal_ < 1) throw std::invalid_argument("Количество напитков должно быть не меньше 1");
-}
+const std::string& Drink::name() const noexcept { return name_; }
+const std::string& Drink::description() const noexcept { return description_; }
 
-bool Drink::sell() {
-    if (quantityAvailable_ == 0) return false;
-    --quantityAvailable_;
-    return true;
-}
-
-void Drink::restock() {
-    if (quantityAvailable_ == quantityTotal_)
-        throw std::logic_error("Запас напитков уже полностью восстановлен");
-    ++quantityAvailable_;
-}
-
-std::string Drink::describe() const {
-    return name_ + " — " + description_ +
-        ", " + std::to_string(volume_) + " мл" +
-        ", " + std::to_string(price_) + " руб." +
-        " (доступно " + std::to_string(quantityAvailable_) +
-        " из " + std::to_string(quantityTotal_) + ")";
-}
+double Drink::price() const noexcept { return price_; }
+int Drink::volume() const noexcept { return volume_; }

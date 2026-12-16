@@ -1,27 +1,105 @@
+
 #include "coffee_shop/drink.h"
+#include "coffee_shop/coffee_drink.h"
+#include "coffee_shop/tea_drink.h"
+#include "coffee_shop/cold_drink.h"
 #include <iostream>
 #include <vector>
+#include <memory>
+#include <algorithm>
+#include <clocale>
 #include <stdexcept>
+#include <windows.h>
+
+void printByRef(const Drink& drink) {
+    std::cout << drink.describe() << '\n';
+}
+
+void printAll(const std::vector<std::unique_ptr<Drink>>& menu) {
+    for (const auto& drink : menu) {
+        printByRef(*drink);
+    }
+}
 
 int main() {
-    std::vector<Drink> menu;
-
-    menu.emplace_back("Капучино", "Классический эспрессо с молочной пеной", 4.50, 300, 3);
-    menu.emplace_back("Латте", "Мягкий кофейный напиток", 5.00, 400, 2);
-    menu.emplace_back("Американо", "Эспрессо с горячей водой", 3.50, 250, 1);
-    menu.emplace_back("Раф", "Сливочный кофе с ванилью", 5.50, 350, 4);
-    menu.emplace_back("Флэт Уайт", "Двойной эспрессо с молоком", 4.80, 200, 2);
-
-    for (const auto& drink : menu)
-        std::cout << drink.describe() << '\n';
-
-    std::cout << "\nПродажа: "
-              << (menu[0].sell() ? "успешно" : "нет в наличии") << '\n';
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
+    setlocale(LC_ALL, ".UTF8");
 
     try {
-        Drink invalid("", "Напиток без названия", 5.00, 250, 1);
-    } catch (const std::invalid_argument& e) {
-        std::cout << "Ожидаемая ошибка: " << e.what() << '\n';
+        std::vector<std::unique_ptr<Drink>> menu;
+
+        menu.push_back(std::make_unique<CoffeeDrink>(
+            "Капучино", "Эспрессо с молочной пеной",
+            5.50, 300, 3, "Арабика"
+        ));
+
+        menu.push_back(std::make_unique<CoffeeDrink>(
+            "Латте", "Кофе с большим количеством молока",
+            6.00, 400, 2, "Арабика"
+        ));
+
+        menu.push_back(std::make_unique<CoffeeDrink>(
+            "Американо", "Эспрессо с горячей водой",
+            4.50, 250, 1, "Робуста"
+        ));
+
+        menu.push_back(std::make_unique<TeaDrink>(
+            "Зелёный чай", "Классический зелёный чай",
+            3.50, 300, 5, "Зелёный", 5
+        ));
+
+        menu.push_back(std::make_unique<TeaDrink>(
+            "Чёрный чай", "Крепкий чёрный чай",
+            3.00, 250, 4, "Чёрный", 4
+        ));
+
+        menu.push_back(std::make_unique<ColdDrink>(
+            "Лимонад", "Освежающий лимонад",
+            3.80, 500, 6, true
+        ));
+
+        menu.push_back(std::make_unique<ColdDrink>(
+            "Морс", "Ягодный напиток",
+            3.50, 400, 4, false
+        ));
+
+        std::sort(menu.begin(), menu.end(),
+            [](const std::unique_ptr<Drink>& a,
+               const std::unique_ptr<Drink>& b) {
+                return a->name() < b->name();
+            });
+
+        std::cout << "=== МЕНЮ КОФЕЙНИ ===\n";
+        printAll(menu);
+
+        std::cout << "\n=== ТИПЫ НАПИТКОВ ===\n";
+
+        for (const auto& drink : menu) {
+            std::cout << drink->name()
+                      << " — " << drink->type() << '\n';
+        }
+
+        std::cout << "\n=== ПРОДАЖА ===\n";
+
+        if (menu[0]->sell()) {
+            std::cout << "Напиток " << menu[0]->name()
+                      << " успешно продан.\n";
+        } else {
+            std::cout << "Напитка нет в наличии.\n";
+        }
+
+        std::cout << "Остаток: "
+                  << menu[0]->quantityAvailable() << '\n';
+
+        menu[0]->restock();
+
+        std::cout << "После пополнения: "
+                  << menu[0]->quantityAvailable() << '\n';
+
+    } catch (const std::exception& e) {
+        std::cout << "Ошибка: " << e.what() << '\n';
+        return 1;
     }
 
     return 0;
