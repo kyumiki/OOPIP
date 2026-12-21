@@ -1,8 +1,11 @@
-
 #include "coffee_shop/drink.h"
 #include "coffee_shop/coffee_drink.h"
 #include "coffee_shop/tea_drink.h"
 #include "coffee_shop/cold_drink.h"
+#include "coffee_shop/fake_repository.h"
+#include "coffee_shop/in_memory_item_repository.h"
+#include "coffee_shop/drink_service.h"
+
 #include <iostream>
 #include <vector>
 #include <memory>
@@ -96,6 +99,47 @@ int main() {
 
         std::cout << "После пополнения: "
                   << menu[0]->quantityAvailable() << '\n';
+
+        std::cout << "\n=== ПРОВЕРКА FAKE REPOSITORY ===\n";
+
+        FakeRepository fakeRepository;
+        DrinkService service(fakeRepository);
+
+        service.add(std::make_unique<CoffeeDrink>(
+            "Раф", "Кофе со сливками и ванилью",
+            7.00, 300, 5, "Арабика"
+        ));
+
+        std::cout << "Добавлено напитков: "
+                  << fakeRepository.saved() << '\n';
+
+        std::cout << "Напитки в каталоге:\n";
+
+        for (const Drink* drink : service.catalogue()) {
+            std::cout << drink->describe() << '\n';
+        }
+
+        std::cout << "Поиск напитка: "
+                  << service.get("Раф").name() << '\n';
+
+        std::cout << "\n=== ПРОВЕРКА IN-MEMORY REPOSITORY ===\n";
+
+        InMemoryItemRepository memoryRepository;
+        DrinkService memoryService(memoryRepository);
+
+        memoryService.add(std::make_unique<TeaDrink>(
+            "Матча", "Японский зелёный чай",
+            8.00, 300, 3, "Матча", 3
+        ));
+
+        std::cout << "Каталог:\n";
+
+        for (const Drink* drink : memoryService.catalogue()) {
+            std::cout << drink->describe() << '\n';
+        }
+
+        std::cout << "Поиск напитка: "
+                  << memoryService.get("Матча").name() << '\n';
 
     } catch (const std::exception& e) {
         std::cout << "Ошибка: " << e.what() << '\n';
