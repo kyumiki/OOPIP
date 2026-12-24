@@ -1,39 +1,132 @@
-import { useState } from "react";
-import { DrinkCard } from "./components/DrinkCard";
-import type { Drink } from "./types";
+import { useEffect, useMemo, useState } from "react";
+import { DrinkForm } from "./components/DrinkForm";
+import { DrinkList } from "./components/DrinkList";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { GuestPicker } from "./components/GuestPicker";
+import { OrderPanel } from "./components/OrderPanel";
+import { SavedMenu } from "./components/SavedMenu";
+import { ErrorState, Skeleton } from "./components/ScreenStates";
+import { useFetch } from "./hooks/useFetch";
+import { searchDrinks } from "./rules";
+import { isInOpenOrder, store, unpaidPortions, useCoffeeShop, type State } from "./store/CoffeeShopStore";
+import type { Policy } from "./types";
 
-const initialDrinks: Drink[] = [
-    { id: "d1", name: "\u041a\u0430\u043f\u0443\u0447\u0438\u043d\u043e", price: 4.50, volume: 300, totalPortions: 3, availablePortions: 3 }, // ��������
-    { id: "d2", name: "\u041b\u0430\u0442\u0442\u0435", price: 5.00, volume: 400, totalPortions: 2, availablePortions: 2 }, // �����
-    { id: "d3", name: "\u0410\u043c\u0435\u0440\u0438\u043a\u0430\u043d\u043e", price: 3.50, volume: 250, totalPortions: 1, availablePortions: 1 }, // ���������
-    { id: "d4", name: "\u042d\u0441\u043f\u0440\u0435\u0441\u0441\u043e", price: 3.00, volume: 50, totalPortions: 4, availablePortions: 4 }, // ��������
-    { id: "d5", name: "\u0413\u043e\u0440\u044f\u0447\u0438\u0439 \u0448\u043e\u043a\u043e\u043b\u0430\u0434", price: 6.00, volume: 300, totalPortions: 2, availablePortions: 2 }, // ������� �������
-];
+// Адрес /?source=file показывает меню из файла, без сервера.
+const SAVED_MENU_URL = "/?source=file";
 
 export default function App() {
-    const [drinks, setDrinks] = useState<Drink[]>(initialDrinks);
+  const fromFile = new URLSearchParams(location.search).get("source") === "file";
+  return (
+    <div className="app-container">
+      <h1 className="page-title">Кофейня</h1>
+      {fromFile ? <SavedMenu /> : <LiveShop />}
+    </div>
+  );
+}
 
-    // ������� �������: ��������� ���������� ��������� ������
-    const handleSell = (id: string) => {
-        setDrinks((prevDrinks) =>
-            prevDrinks.map((drink) => {
-                if (drink.id === id && drink.availablePortions > 0) {
-                    return { ...drink, availablePortions: drink.availablePortions - 1 };
-                }
-                return drink;
-            })
-        );
-    };
+function LiveShop() {
+  const state = useCoffeeShop();
 
+  useEffect(() => {
+    void store.load();
+  }, []);
+
+  if (state.loading) return <Skeleton rows={6} />;
+  if (state.error)
     return (
-        <div className="app-container">
-            <h1 className="page-title">{"\u041a\u043e\u0444\u0435\u0439\u043d\u044f"}</h1>
-
-            <div className="menu-grid">
-                {drinks.map((drink) => (
-                    <DrinkCard key={drink.id} drink={drink} onSell={handleSell} />
-                ))}
-            </div>
-        </div>
+      <>
+        <ErrorState message={state.error} onRetry={() => void store.load()} />
+        <p className="state">
+          <a href={SAVED_MENU_URL}>Посмотреть сохранённое меню</a>
+        </p>
+      </>
     );
+  return <Shop state={state} />;
+}
+
+function Shop({ state }: { state: State }) {
+  const { data: policy } = useFetch<Policy>("/api/policy");
+  const portionLimit = policy?.portionLimit ?? null;
+
+  return (
+    <>
+      {state.notice && (
+        <div className="notice" role="alert">
+          <span>{state.notice}</span>
+          <button className="link-btn" onClick={() => store.dismissNotice()}>
+            Закрыть
+          </button>
+        </div>
+      )}
+      <div className="layout">
+        <div className="main-column">
+          <ErrorBoundary>
+            <Menu state={state} portionLimit={portionLimit} />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <DrinkForm onAdd={(drink) => store.createDrink(drink)} />
+          </ErrorBoundary>
+        </div>
+        <aside className="side-column">
+          <ErrorBoundary>
+            <GuestPicker
+              guests={state.guests}
+              guestId={state.guestId}
+              onSelect={(id) => store.selectGuest(id)}
+              onCreate={(name) => store.createGuest(name)}
+            />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <OrderPanel state={state} portionLimit={portionLimit} />
+          </ErrorBoundary>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function Menu({ state, portionLimit }: { state: State; portionLimit: number | null }) {
+  const [search, setSearch] = useState("");
+  const visible = useMemo(() => searchDrinks([...state.drinks], search), [state.drinks, search]);
+
+  const limitReached = portionLimit !== null && unpaidPortions(state) >= portionLimit;
+  const blockedReason = !state.guestId
+    ? "Сначала добавьте гостя"
+    : limitReached
+      ? "Лимит порций"
+      : null;
+
+  return (
+    <section aria-label="Меню">
+      <input
+        className="search"
+        type="search"
+        placeholder="Поиск по названию"
+        aria-label="Поиск по названию"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <DrinkList
+        blockedReason={blockedReason}
+        pending={state.pending}
+        canDelete={(id) => !isInOpenOrder(state, id)}
+        onOrder={(id) => void store.addToOrder(id)}
+        onUpdate={(id, patch) => store.updateDrink(id, patch)}
+        onDelete={(id) => void store.deleteDrink(id)}
+      >
+        {visible.map((drink) => (
+          <DrinkList.Row key={drink.id} drink={drink} />
+        ))}
+        {visible.length === 0 && (
+          <DrinkList.Empty
+            text={
+              state.drinks.length === 0
+                ? "Меню пусто. Добавьте первый напиток с помощью формы ниже."
+                : "Ничего не найдено. Измените запрос."
+            }
+          />
+        )}
+      </DrinkList>
+    </section>
+  );
 }

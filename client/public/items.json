@@ -1,0 +1,92 @@
+[
+  {
+    "availablePortions": 1,
+    "coffeeType": "Робуста",
+    "description": "Эспрессо с горячей водой",
+    "id": "d-3",
+    "name": "Американо",
+    "price": 4.5,
+    "totalPortions": 1,
+    "type": "coffee",
+    "volume": 250
+  },
+  {
+    "availablePortions": 5,
+    "brewingTime": 3,
+    "description": "Классический зелёный чай",
+    "id": "d-5",
+    "name": "Зелёный чай",
+    "price": 3.5,
+    "teaType": "Сенча",
+    "totalPortions": 5,
+    "type": "tea",
+    "volume": 300
+  },
+  {
+    "availablePortions": 3,
+    "coffeeType": "Арабика",
+    "description": "Эспрессо с молочной пеной",
+    "id": "d-1",
+    "name": "Капучино",
+    "price": 5.5,
+    "totalPortions": 3,
+    "type": "coffee",
+    "volume": 300
+  },
+  {
+    "availablePortions": 2,
+    "coffeeType": "Арабика",
+    "description": "Кофе с большим количеством молока",
+    "id": "d-2",
+    "name": "Латте",
+    "price": 6.0,
+    "totalPortions": 2,
+    "type": "coffee",
+    "volume": 400
+  },
+  {
+    "availablePortions": 6,
+    "carbonated": true,
+    "description": "Освежающий лимонад",
+    "id": "d-7",
+    "name": "Лимонад",
+    "price": 3.8,
+    "totalPortions": 6,
+    "type": "cold",
+    "volume": 500
+  },
+  {
+    "availablePortions": 4,
+    "carbonated": false,
+    "description": "Ягодный напиток",
+    "id": "d-8",
+    "name": "Морс",
+    "price": 3.5,
+    "totalPortions": 4,
+    "type": "cold",
+    "volume": 400
+  },
+  {
+    "availablePortions": 4,
+    "brewingTime": 4,
+    "description": "Крепкий чёрный чай",
+    "id": "d-6",
+    "name": "Чёрный чай",
+    "price": 3.0,
+    "teaType": "Ассам",
+    "totalPortions": 4,
+    "type": "tea",
+    "volume": 250
+  },
+  {
+    "availablePortions": 10,
+    "coffeeType": "Арабика",
+    "description": "Крепкий кофе без добавок",
+    "id": "d-4",
+    "name": "Эспрессо",
+    "price": 3.0,
+    "totalPortions": 10,
+    "type": "coffee",
+    "volume": 50
+  }
+]
